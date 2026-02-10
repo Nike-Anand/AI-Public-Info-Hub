@@ -87,62 +87,110 @@ AI: "कोई बात नहीं, मैं आपकी मदद कर�
 ## 🛠️ Tech Stack
 
 ### Backend
-- **Python 3.8+** - Core application logic
-- **FastAPI** - RESTful API framework
-- **SQLite** - Local database storage
+- **Python 3.11+** - Core application logic
+- **AWS Lambda** - Serverless compute for API endpoints
+- **Amazon API Gateway** - RESTful API management
+- **AWS Amplify** - Backend integration and deployment
 - **Pydantic** - Data validation and serialization
 
+### Database & Storage
+- **Amazon DynamoDB** - NoSQL database for scheme data
+- **Amazon RDS (Aurora Serverless)** - Relational database for analytics
+- **Amazon S3** - Document and media storage
+- **AWS AppSync** - GraphQL API with real-time sync
+
 ### AI/ML
-- **Transformers** - Multilingual NLP models
-- **spaCy** - Natural language processing
-- **scikit-learn** - Machine learning algorithms
-- **TensorFlow Lite** - On-device inference
+- **Amazon Transcribe** - Multilingual speech-to-text (15+ Indian languages)
+- **Amazon Polly** - Neural text-to-speech with Indian voices
+- **Amazon Comprehend** - Natural language processing and entity extraction
+- **Amazon SageMaker** - ML model training and deployment
+- **AWS Inferentia/Graviton** - Cost-effective ML inference
+- **Amazon Bedrock** - Foundation models for conversational AI
 
 ### Voice Processing
-- **SpeechRecognition** - Speech-to-text conversion
-- **pyttsx3** - Text-to-speech synthesis
-- **pyaudio** - Audio input/output handling
+- **Amazon Transcribe** - Real-time speech recognition
+- **Amazon Polly** - Natural-sounding speech synthesis
+- **Amazon Lex** - Conversational AI and intent recognition
+- **Amazon Connect** - Voice interaction workflows
 
 ### Frontend
 - **React** - User interface framework
-- **PWA** - Progressive web app features
+- **AWS Amplify Hosting** - PWA deployment and CDN
+- **Amazon CloudFront** - Global content delivery
 - **Tailwind CSS** - Responsive styling
 
-## 🏗️ Architecture Overview
+### Mobile
+- **AWS Amplify (Mobile)** - iOS/Android SDK
+- **Amazon Cognito** - User authentication
+- **AWS Device Farm** - Mobile testing
+- **Amazon Pinpoint** - User engagement and analytics
+
+### Caching & Performance
+- **Amazon ElastiCache (Redis)** - In-memory caching
+- **Amazon CloudFront** - Edge caching and CDN
+- **AWS Global Accelerator** - Network performance optimization
+
+### Security & Privacy
+- **AWS KMS** - Key management and encryption
+- **AWS Secrets Manager** - Secure credential storage
+- **Amazon Macie** - Data privacy and protection
+- **AWS WAF** - Web application firewall
+- **AWS Shield** - DDoS protection
+
+### Analytics & Monitoring
+- **Amazon CloudWatch** - Application monitoring and logging
+- **AWS X-Ray** - Distributed tracing
+- **Amazon QuickSight** - Business intelligence dashboards
+- **Amazon Kinesis** - Real-time data streaming
+
+### DevOps & CI/CD
+- **AWS CodePipeline** - Continuous integration/deployment
+- **AWS CodeBuild** - Build automation
+- **AWS CodeDeploy** - Automated deployment
+- **Amazon ECR** - Container registry
+- **AWS CloudFormation** - Infrastructure as code
+
+## 🏗️ AWS Cloud Architecture Overview
 
 ```
 ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
 │   Voice Layer   │    │   Web Interface │    │  Mobile App     │
-│  (Multi-lang)   │    │     (PWA)       │    │   (Native)      │
+│ (Amazon Polly/  │    │  (Amplify PWA)  │    │ (Amplify SDK)   │
+│  Transcribe)    │    │   CloudFront    │    │                 │
 └─────────┬───────┘    └─────────┬───────┘    └─────────┬───────┘
           │                      │                      │
           └──────────────────────┼──────────────────────┘
                                  │
                     ┌─────────────┴─────────────┐
-                    │      API Gateway          │
-                    │     (FastAPI)             │
+                    │   Amazon API Gateway      │
+                    │   + AWS AppSync           │
                     └─────────────┬─────────────┘
                                   │
           ┌───────────────────────┼───────────────────────┐
           │                       │                       │
 ┌─────────┴───────┐    ┌─────────┴───────┐    ┌─────────┴───────┐
-│  NLP Engine     │    │ Scheme Matcher  │    │ User Profiler   │
-│ (Multilingual)  │    │   (ML-based)    │    │  (Privacy-1st)  │
+│  Amazon Lex +   │    │  SageMaker ML   │    │  DynamoDB +     │
+│  Comprehend     │    │  Inference      │    │  Cognito        │
+│  (NLP Engine)   │    │ (Scheme Match)  │    │ (User Profile)  │
 └─────────────────┘    └─────────────────┘    └─────────────────┘
           │                       │                       │
           └───────────────────────┼───────────────────────┘
                                   │
                     ┌─────────────┴─────────────┐
-                    │    Local Database         │
-                    │     (SQLite)              │
+                    │   Amazon DynamoDB         │
+                    │   + ElastiCache (Redis)   │
+                    │   + S3 (Documents)        │
                     └───────────────────────────┘
 ```
 
 ## 🚀 Installation
 
 ### Prerequisites
-- Python 3.8 or higher
-- Node.js 14+ (for frontend)
+- AWS Account with appropriate permissions
+- AWS CLI configured
+- Node.js 18+ (for frontend)
+- Python 3.11+
+- AWS Amplify CLI
 - Git
 
 ### Quick Start
@@ -153,20 +201,47 @@ git clone https://github.com/your-org/jansaathi-ai.git
 cd jansaathi-ai
 ```
 
-2. **Set up Python environment**
+2. **Configure AWS credentials**
+```bash
+aws configure
+# Enter your AWS Access Key ID, Secret Access Key, and region
+```
+
+3. **Initialize AWS Amplify**
+```bash
+amplify init
+amplify push
+```
+
+4. **Set up Python environment**
 ```bash
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-3. **Initialize the database**
+5. **Deploy backend infrastructure**
 ```bash
-python scripts/init_db.py
-python scripts/load_schemes.py
+# Deploy CloudFormation stack
+aws cloudformation deploy --template-file infrastructure/template.yaml --stack-name jansaathi-backend
+
+# Initialize DynamoDB tables
+python scripts/init_dynamodb.py
+
+# Load schemes data to DynamoDB
+python scripts/load_schemes_to_dynamodb.py
 ```
 
-4. **Install frontend dependencies**
+6. **Configure Amazon Transcribe and Polly**
+```bash
+# Set up custom vocabulary for Indian languages
+python scripts/setup_transcribe_vocabulary.py
+
+# Configure Polly neural voices
+python scripts/configure_polly_voices.py
+```
+
+7. **Install and build frontend**
 ```bash
 cd frontend
 npm install
@@ -174,14 +249,15 @@ npm run build
 cd ..
 ```
 
-5. **Start the application**
+8. **Deploy to AWS Amplify Hosting**
 ```bash
-python main.py
+amplify publish
 ```
 
-6. **Access the application**
-   - Web Interface: http://localhost:8000
-   - API Documentation: http://localhost:8000/docs
+9. **Access the application**
+   - Web Interface: Your Amplify app URL (e.g., https://main.d1234567890.amplifyapp.com)
+   - API Documentation: API Gateway endpoint + /docs
+   - Admin Dashboard: CloudFront distribution URL
 
 ## 🎬 **UNBEATABLE USER EXPERIENCE**
 
